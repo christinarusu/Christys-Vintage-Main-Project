@@ -51,18 +51,29 @@
         
         <!--Text & Purchase Details -->
         <div class="modal-right">
-            <p><strong>Name:</strong> <span id="modal-name"></span></p>
-            <p><strong>Color:</strong> <span id="modal-color"></span></p>
-            <p><strong>Serial Number:</strong> <span id="modal-serial"></span></p>
-            <p><strong>Price:</strong> <span id="modal-price"></span></p>
-            
-            <!--Shows user the buy button if they are logged in-->
-            {% if session.get('login_tracker') == '1' %} 
-                <a href="#" id="buybtn" class="buybtn">Buy</a>
-            {% else %} 
-                <div></div>
-            {% endif %}
-        </div>
+        <p><strong>Name:</strong> <span id="modal-name"></span></p>
+        <p><strong>Color:</strong> <span id="modal-color"></span></p>
+        <p><strong>Serial Number:</strong> <span id="modal-serial"></span></p>
+        <p><strong>Price:</strong> <span id="modal-price"></span></p>
+
+       
+
+        <!-- Shows user the buy button if they are logged in -->
+        {% if session.get('login_tracker') == '1' %}
+            <a href="#" id="buybtn" class="buybtn">Buy</a>
+        {% endif %}
+         <!-- QR code for the selected purse -->
+        <div id="qr-config" data-local-ip="{{ local_ip }}"></div>
+        <div class="qr-code">
+            <p>Share this purse with the QR Code:</p>
+
+            <img
+                id="modal-qr-code"
+                src=""
+                alt="QR Code for selected purse"
+                width="120"
+                height="120"
+            >
         </div>
     </div>
     <script src="{{ url_for('static', filename='index.js') }}"></script>

@@ -15,7 +15,15 @@ function purseModal(bagId, itemData) {
     const modalColor = document.getElementById("modal-color");
     const modalSerial = document.getElementById("modal-serial");
     const modalPrice = document.getElementById("modal-price");
+ // Generate the QR code for the selected purse
+    const qrImage = document.getElementById("modal-qr-code");
+    const localIp = document.getElementById("qr-config").dataset.localIp;
 
+    const bagUrl = `${window.location.origin}/buy/${bagId}`;
+
+    qrImage.src = `http://${localIp}:3002/qr-code?text=${encodeURIComponent(bagUrl)}&size=200&format=png`;
+
+    console.log("QR image URL:", qrImage.src);
 
     modalImg.src = itemData.img;
     modalName.textContent = itemData.name;

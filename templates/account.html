@@ -21,13 +21,34 @@
         </ul>
     </div>
     <div>
-        <!--Displays user account details in a list format-->
-        <h2>Account Details</h2>
-         <ul>
-            <li><strong>Name:</strong> {{ user.name }}</li>
-            <li><strong>Email:</strong> {{ user.email }}</li>
-            <li><strong>Address:</strong> {{ user.address }}</li>
-            <li><strong>Bags:</strong> {{ user.bags }}</li>
-        </ul>
+     <div>
+    <!-- Displays user account details -->
+    <h2>Account Details</h2>
+
+    <ul>
+        <li><strong>Name:</strong> {{ user.name }}</li>
+        <li><strong>Username:</strong> {{ user.username }}</li>
+        <li><strong>Email:</strong> {{ user.email }}</li>
+        <li><strong>Address:</strong> {{ user.address }}</li>
+    </ul>
+</div>
+
+    <!-- Displays purchased bags -->
+    <div>
+        <h2>Purchased Bags</h2>
+        {% for details in user.bags %}
+            <h3>{{ details.name }}</h3>
+            <div class="purse-item">
+                <img class="purse-img"
+                    src="{{ details.img }}"
+                    alt="{{ details.name }}"
+                    width="200"
+                    height="200">
+                <p>Price: {{ details.price }}</p>
+                <p>{{ details.purchase_timestamp.day }}, 
+                    {{ details.purchase_timestamp.date }}, {{ details.purchase_timestamp.time }}</p>
+            </div>
+
+        {% endfor %}
     </div>
 </body>

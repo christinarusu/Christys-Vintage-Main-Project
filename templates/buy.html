@@ -34,7 +34,7 @@
                 <p><strong>Color:</strong> {{ bag.color }}</p>
                 <p><strong>Serial Number:</strong> {{ bag.serial }}</p>
                 <p class="checkout-price"><strong>Price:</strong> {{ bag.price }}</p>
-                <form action="{{ url_for('buy', bag_id=request.view_args['bag_id']) }}" method="POST">
+                <form method="POST">
                     <button id=orderbtn type="button" class="confirm-btn">Place Order</button>
                     <div id="success-modal" class="modal">
                     <div class="modal-content">

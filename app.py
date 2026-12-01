@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 import pickle
 import os
 import requests
-
+import socket
 
 #Initiates Flask App
 app = Flask(__name__)
@@ -19,6 +19,16 @@ if os.path.exists("user_credentials.json"):
 #If no user directory exits, initiate one
 else:
      user_dict = {}
+
+# Gets computer IP address so local devices can access and scan QR Code
+def get_local_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        return s.getsockname()[0]
+    finally:
+        s.close()
+        
 @app.route('/', methods=['GET', 'POST'])
 def index():
     message = None
@@ -153,7 +163,7 @@ def home():
                 "name": "Coach Tan Belted Ergo Bag",
                 "color": "tan",
                 "serial": "M1382-7777G",
-                "price": "$180",
+                "price": "$80",
                 "img": "../static/img/7.jpg"
             }
         }
@@ -169,10 +179,10 @@ def home():
                 if search_request in val['name'].lower() or search_request in val['serial'].lower():
                     search_purses[key] = val  # adds purse matching search to new dictionary
             if not search_purses:
-                return render_template('home.html', purses=purses)
+                 return render_template("home.html", purses=purses, local_ip=get_local_ip())
             else:
-                return render_template('home.html', purses=search_purses)
-    return render_template('home.html', purses=purses)
+                return render_template("home.html", purses=search_purses, local_ip=get_local_ip())
+    return render_template("home.html", purses=purses, local_ip=get_local_ip())
     
 @app.route('/logout')
 def logout():
@@ -216,22 +226,47 @@ def account():
 def buy(bag_id):
     with open("purses.json", "rb") as purse_dict:
         purses = pickle.load(purse_dict)
-        selected_purse = purses.get(bag_id) # purse that user clicked on
-        message = "Are you sure you want to purchase this bag? " \
-        "Once purchased, your account will be charged the total amount"
-    if request.method== "POST" and request.form.get('action') == 'purchase':
-            with open("user_credentials.json", "rb") as user_credentials:
-                    user_dict = pickle.load(user_credentials)
-            email = session.get("log_email")
-            user_purses = user_dict[email]["bags"]
-            user_purses.append(selected_purse)
-            purses.pop(bag_id)
-            with open("user_credentials.json", "wb") as user_credentials:
-                pickle.dump(user_dict, user_credentials)
-            with open("purses.json", "wb") as purse_file:
-                pickle.dump(purses, purse_file)
-            return redirect(url_for("account"))
+    selected_purse = purses.get(bag_id)
+    if not selected_purse:
+        return "Bag not found", 404
+    message = "Are you sure you want to purchase this bag? " \
+              "Once purchased, your account will be charged the total amount"
+    if request.method == "POST" and request.form.get('action') == 'purchase':
+        # Request timestamp from Timestamp Microservice
+        try:
+            response = requests.get(
+                "http://localhost:5045/timestamp",
+                timeout=5
+            )
+            response.raise_for_status()
+            purchase_timestamp = response.json()
+        except requests.exceptions.RequestException:
+            message = "Unable to complete purchase. Timestamp service is unavailable."
+            return render_template(
+                "buy.html",
+                bag=selected_purse,
+                message=message
+            )
+        # Load user information
+        with open("user_credentials.json", "rb") as user_credentials:
+            user_dict = pickle.load(user_credentials)
+        email = session.get("log_email")
+        if email not in user_dict:
+            return redirect(url_for("index"))
+        purchased_bag = selected_purse.copy()
+        # Add timestamp to the purchased bag
+        purchased_bag["purchase_timestamp"] = purchase_timestamp
+        user_dict[email]["bags"].append(purchased_bag)
+        # Remove purchased bag from available inventory
+        purses.pop(bag_id)
+        # Save updated user information
+        with open("user_credentials.json", "wb") as user_credentials:
+            pickle.dump(user_dict, user_credentials)
+        # Save updated inventory
+        with open("purses.json", "wb") as purse_file:
+            pickle.dump(purses, purse_file)
+        return redirect(url_for("account"))
     return render_template("buy.html", bag=selected_purse, message=message)
     
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5001, debug=True)
