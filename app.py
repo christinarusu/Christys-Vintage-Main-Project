@@ -265,6 +265,28 @@ def buy(bag_id):
         # Save updated inventory
         with open("purses.json", "wb") as purse_file:
             pickle.dump(purses, purse_file)
+        # Send purchase confirmation email
+        try:
+            email_response = requests.post(
+                "http://localhost:4004/send",
+                json={
+                    "recipient": email,
+                    "subject": "Purchase Confirmation - Christy's Vintage Store",
+                    "message": (
+                        f"Thank you for shopping at Christy's Vintage Store!\n\n"
+                        f"Your purchase was successful.\n\n"
+                        f"Bag: {selected_purse['name']}\n"
+                        f"Price: ${selected_purse['price']}\n\n"
+                        f"Thank you for your purchase!"
+                    )
+                },
+                timeout=10
+            )
+
+            email_response.raise_for_status()
+
+        except requests.exceptions.RequestException as e:
+            print("Unable to send purchase confirmation email:", e)
         return redirect(url_for("account"))
     return render_template("buy.html", bag=selected_purse, message=message)
     
